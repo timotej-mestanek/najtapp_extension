@@ -1,19 +1,20 @@
-import { createContext, type MessageContext } from './message'
+import { mountMessage } from './messageRenderer'
+import { parseMessage } from './parseMessage'
 import { SEL } from './selectors'
-
-export type Processor = (ctx: MessageContext) => void | (() => void)
 
 const PROCESSED_ATTRIBUTE = 'data-mr-processed'
 
-export function startChatObserver(processors: Processor[]): () => void {
+export function startChatObserver(): () => void {
+  console.log('[MR] startChatObserver called');
   const pendingAdd = new Set<Element>()
   const pendingRemove = new Set<Element>()
-  const disposers = new WeakMap<Element, (() => void)[]>()
+  const disposers = new WeakMap<Element, () => void>()
 
   let container: Element | null = null
   let flushFrame: number | null = null
   let watchFrame: number | null = null
   let active = true
+  let missingContainerLogged = false
 
   const queueMessages = (node: Node, target: Set<Element>) => {
     if (!(node instanceof Element)) {
@@ -29,11 +30,8 @@ export function startChatObserver(processors: Processor[]): () => void {
   }
 
   const runDisposers = (message: Element) => {
-    const cleanupFunctions = disposers.get(message)
-    if (cleanupFunctions) {
-      cleanupFunctions.forEach((dispose) => dispose())
-      disposers.delete(message)
-    }
+    disposers.get(message)?.()
+    disposers.delete(message)
     message.removeAttribute(PROCESSED_ATTRIBUTE)
   }
 
@@ -55,19 +53,9 @@ export function startChatObserver(processors: Processor[]): () => void {
       }
 
       message.setAttribute(PROCESSED_ATTRIBUTE, '')
-      const context = createContext(message)
-      const cleanupFunctions: (() => void)[] = []
-
-      for (const processor of processors) {
-        const dispose = processor(context)
-        if (dispose) {
-          cleanupFunctions.push(dispose)
-        }
-      }
-
-      if (cleanupFunctions.length > 0) {
-        disposers.set(message, cleanupFunctions)
-      }
+      const data = parseMessage(message)
+      console.log('[MR] parsed chat message', data)
+      disposers.set(message, mountMessage(message, data))
     }
     pendingAdd.clear()
   }
@@ -107,6 +95,12 @@ export function startChatObserver(processors: Processor[]): () => void {
 
     container = nextContainer
     if (container) {
+      missingContainerLogged = false
+      console.log(
+        '[MR] chat container attached',
+        container.querySelectorAll(SEL.message).length,
+        'existing messages',
+      )
       observer.observe(container, { childList: true, subtree: true })
       queueMessages(container, pendingAdd)
       scheduleFlush()
@@ -118,7 +112,12 @@ export function startChatObserver(processors: Processor[]): () => void {
       return
     }
 
-    attach(document.querySelector(SEL.chatContainer))
+    const nextContainer = document.querySelector(SEL.chatContainer)
+    if (!nextContainer && !container && !missingContainerLogged) {
+      console.warn('[MR] chat container not found', SEL.chatContainer)
+      missingContainerLogged = true
+    }
+    attach(nextContainer)
     watchFrame = requestAnimationFrame(watchContainer)
   }
 

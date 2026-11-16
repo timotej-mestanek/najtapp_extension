@@ -1,8 +1,16 @@
 export const SEL = {
-  chatContainer: '.chat-scrollable-area__message-container',
+  chatContainer: '[data-test-selector="chat-scrollable-area__message-container"]',
   message: '[data-a-target="chat-line-message"]',
-  messageBody: '.chat-line__message-body',
+  messageBody:
+    '[data-a-target="chat-line-message-body"], .chat-line__message-body',
   username: '[data-a-target="chat-message-username"]',
+  timestamp: '[data-a-target="chat-timestamp"]',
+  badges: '[data-a-target="chat-badges"]',
+  badge:
+    'img[data-a-target="chat-badge"], img.chat-badge, [data-a-target="chat-badge"] img',
+  link: 'a',
+  emoteLink: 'a[data-a-target="emote-name"]',
+  messageId: '[data-message-id]',
   textFragment: '.text-fragment',
 } as const
 
