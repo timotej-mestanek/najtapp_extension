@@ -12,6 +12,10 @@ export default defineConfig({
         name: packageJson.name,
         version: packageJson.version,
         match: ['https://www.twitch.tv/n4jtik*'],
+        updateURL:
+          'https://github.com/timotej-mestanek/najtapp_extension/releases/latest/download/twitch-mod.user.js',
+        downloadURL:
+          'https://github.com/timotej-mestanek/najtapp_extension/releases/latest/download/twitch-mod.user.js',
       },
       build: {
         fileName: 'twitch-mod.user.js',
