@@ -1,12 +1,8 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import App from './App'
+import { startChatObserver } from './lib/twitch/chat-observer'
+import { imageRenderer } from './lib/twitch/processors/image-renderer'
+import { messageOverlay } from './lib/twitch/processors/message-overlay'
 
-const rootElement =
-  document.getElementById('root') ?? document.body.appendChild(document.createElement('div'))
-
-createRoot(rootElement).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+startChatObserver([
+  imageRenderer((_name) => null),
+  messageOverlay((context) => context.username === 'test'),
+])
