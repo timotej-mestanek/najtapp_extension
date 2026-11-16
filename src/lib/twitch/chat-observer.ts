@@ -3,6 +3,11 @@ import { parseMessage } from './parseMessage'
 import { SEL } from './selectors'
 
 const PROCESSED_ATTRIBUTE = 'data-mr-processed'
+const TARGET_CHANNEL = 'n4jtik'
+
+function isTargetChannel(): boolean {
+  return window.location.pathname.split('/')[1]?.toLowerCase() === TARGET_CHANNEL
+}
 
 export function startChatObserver(): () => void {
   console.log('[MR] startChatObserver called');
@@ -15,6 +20,7 @@ export function startChatObserver(): () => void {
   let watchFrame: number | null = null
   let active = true
   let missingContainerLogged = false
+  let targetChannel = isTargetChannel()
 
   const queueMessages = (node: Node, target: Set<Element>) => {
     if (!(node instanceof Element)) {
@@ -45,6 +51,8 @@ export function startChatObserver(): () => void {
 
     for (const message of pendingAdd) {
       if (
+        !targetChannel ||
+        !isTargetChannel() ||
         !(message instanceof HTMLElement) ||
         message.hasAttribute(PROCESSED_ATTRIBUTE) ||
         !container?.contains(message)
@@ -68,7 +76,9 @@ export function startChatObserver(): () => void {
 
   const collectRecords = (records: MutationRecord[]) => {
     for (const record of records) {
-      record.addedNodes.forEach((node) => queueMessages(node, pendingAdd))
+      if (targetChannel && isTargetChannel()) {
+        record.addedNodes.forEach((node) => queueMessages(node, pendingAdd))
+      }
       record.removedNodes.forEach((node) => queueMessages(node, pendingRemove))
     }
   }
@@ -79,6 +89,20 @@ export function startChatObserver(): () => void {
   }
 
   const observer = new MutationObserver(processRecords)
+
+  const syncTargetChannel = () => {
+    const isTarget = isTargetChannel()
+    if (isTarget === targetChannel) {
+      return
+    }
+
+    targetChannel = isTarget
+    pendingAdd.clear()
+    if (container) {
+      queueMessages(container, targetChannel ? pendingAdd : pendingRemove)
+      scheduleFlush()
+    }
+  }
 
   const attach = (nextContainer: Element | null) => {
     if (nextContainer === container) {
@@ -102,7 +126,9 @@ export function startChatObserver(): () => void {
         'existing messages',
       )
       observer.observe(container, { childList: true, subtree: true })
-      queueMessages(container, pendingAdd)
+      if (targetChannel) {
+        queueMessages(container, pendingAdd)
+      }
       scheduleFlush()
     }
   }
@@ -112,6 +138,7 @@ export function startChatObserver(): () => void {
       return
     }
 
+    syncTargetChannel()
     const nextContainer = document.querySelector(SEL.chatContainer)
     if (!nextContainer && !container && !missingContainerLogged) {
       console.warn('[MR] chat container not found', SEL.chatContainer)

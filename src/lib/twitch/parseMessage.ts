@@ -130,19 +130,20 @@ export function parseMessage(el: HTMLElement): MessageData {
     ?.closest(SEL.messageId)
     ?.getAttribute('data-message-id')
 
-  const badgeContainer = el.querySelector(SEL.badges) ?? el
   const badges = Array.from(
-    badgeContainer.querySelectorAll<HTMLImageElement>(SEL.badge),
+    el.querySelectorAll<HTMLImageElement>(SEL.badge),
   )
     .map((image): MessageBadge | null => {
       const title = image.alt
+      const source = image.currentSrc || image.getAttribute('src')
       const id =
         title ||
         image.getAttribute('data-badge') ||
         image.getAttribute('data-badge-id') ||
         image.getAttribute('data-a-target') ||
+        image.getAttribute('data-test-selector') ||
+        source ||
         ''
-      const source = image.getAttribute('src')
 
       if (!id || !source) {
         return null

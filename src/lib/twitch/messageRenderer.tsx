@@ -1,6 +1,7 @@
 import { createRoot, type Root } from 'react-dom/client'
 import { createPortal } from 'react-dom'
 import ChatMessage from '../../components/ChatMessage'
+import ChatRoot from '../../components/ChatRoot'
 import type { MessageData } from './parseMessage'
 
 interface MountedMessage {
@@ -28,13 +29,11 @@ function forceRender(): void {
     return
   }
 
-  root.render(
-    <>
-      {Array.from(messages.entries()).map(([id, { host, data }]) =>
-        createPortal(<ChatMessage data={data} />, host, id),
-      )}
-    </>,
+  const portals = Array.from(messages.entries()).map(([id, { host, data }]) =>
+    createPortal(<ChatMessage data={data} />, host, id),
   )
+
+  root.render(<ChatRoot>{portals}</ChatRoot>)
 }
 
 export function mountMessage(

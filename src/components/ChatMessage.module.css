@@ -1,0 +1,94 @@
+.message {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  min-height: 64px;
+  padding: 3px 8px;
+  border: 1px solid rgb(128 128 128 / 35%);
+  border-radius: 4px;
+  color: inherit;
+  font: inherit;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.message:hover {
+  background-color: rgb(255 255 255 / 4%);
+}
+
+:global([data-test-selector="chat-scrollable-area__message-container"]) {
+  background-color: var(--mr-chat-scroll-background, transparent);
+}
+
+.badges {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 3px;
+}
+
+.badge {
+  display: inline-block;
+  width: auto;
+  height: 18px;
+  object-fit: contain;
+  vertical-align: middle;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.3rem;
+  white-space: nowrap;
+}
+
+.separator {
+  opacity: 0.6;
+}
+
+.timestamp {
+  font-size: 0.75em;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.65;
+}
+
+.username {
+  font-weight: 600;
+}
+
+.body {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.emote {
+  display: inline-block;
+  width: auto;
+  height: 28px;
+  margin: 0 1px;
+  object-fit: contain;
+  vertical-align: middle;
+}
+
+.mention {
+  color: #bf94ff;
+  font-weight: 600;
+}
+
+.link {
+  color: #bf94ff;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.link:hover {
+  text-decoration: underline;
+}

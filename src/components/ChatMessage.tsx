@@ -1,5 +1,7 @@
 import { Fragment, memo, type ReactNode } from 'react'
 import type { MessageData, TextFragment } from '../lib/twitch/parseMessage'
+import { useEmoteResolver } from '../lib/emotes/EmoteContext'
+import styles from './ChatMessage.module.css'
 
 export interface ChatMessageProps {
   data: MessageData
@@ -7,23 +9,45 @@ export interface ChatMessageProps {
   children?: ReactNode
 }
 
-function renderFragment(fragment: TextFragment, index: number) {
+function renderFragment(
+  fragment: TextFragment,
+  index: number,
+  username: string,
+  resolver: ReturnType<typeof useEmoteResolver>,
+) {
   switch (fragment.type) {
-    case 'text':
-      return <Fragment key={index}>{fragment.text}</Fragment>
+    case 'text': {
+      const parts = fragment.text.split(resolver.getRegexFor(username))
+      return parts.map((part, partIndex) => {
+        const key = `${index}-${partIndex}`
+        if (!part) {
+          return null
+        }
+        if (partIndex % 2 === 1) {
+          return (
+            <img
+              key={key}
+              className={styles.emote}
+              src={resolver.getEmoteUrl(username, part) ?? ''}
+              alt={part}
+            />
+          )
+        }
+        return <Fragment key={key}>{part}</Fragment>
+      })
+    }
     case 'emote':
       return (
         <img
           key={index}
-          className="mr-emote"
+          className={styles.emote}
           src={fragment.url}
           alt={fragment.code}
-          style={{ height: 28, verticalAlign: 'middle' }}
         />
       )
     case 'mention':
       return (
-        <span key={index} className="mr-mention">
+        <span key={index} className={styles.mention}>
           @{fragment.username}
         </span>
       )
@@ -31,7 +55,7 @@ function renderFragment(fragment: TextFragment, index: number) {
       return (
         <a
           key={index}
-          className="mr-link"
+          className={styles.link}
           href={fragment.url}
           target="_blank"
           rel="noreferrer noopener"
@@ -43,34 +67,46 @@ function renderFragment(fragment: TextFragment, index: number) {
 }
 
 function ChatMessage({ data, className, children }: ChatMessageProps) {
-  const containerClassName = ['mr-chat-message', className]
+  const resolver = useEmoteResolver()
+  const containerClassName = [styles.message, className]
     .filter(Boolean)
     .join(' ')
 
-  console.log('[ChatMessage] render', data)
-
   return (
     <div className={containerClassName}>
-      {data.badges.length > 0 && (
-        <span className="mr-chat-message-badges">
-          {data.badges.map((badge, index) => (
-            <img
-              key={`${badge.id}-${index}`}
-              src={badge.url}
-              alt={badge.title}
-              title={badge.title}
-            />
-          ))}
-        </span>
-      )}
-      <header className="mr-chat-message-header">
-        {data.timestamp && <time>{data.timestamp}</time>}
-        <span style={data.usernameColor ? { color: data.usernameColor } : undefined}>
+      <header className={styles.header}>
+        {data.timestamp && (
+          <time className={styles.timestamp}>{data.timestamp}</time>
+        )}
+        <span
+          className={styles.username}
+          style={data.usernameColor ? { color: data.usernameColor } : undefined}
+        >
           {data.username}
         </span>
+        {data.badges.length > 0 && (
+          <>
+            <span className={styles.separator} aria-hidden="true">
+              
+            </span>
+            <span className={styles.badges}>
+              {data.badges.map((badge, index) => (
+                <img
+                  key={`${badge.id}-${index}`}
+                  className={styles.badge}
+                  src={badge.url}
+                  alt={badge.title}
+                  title={badge.title}
+                />
+              ))}
+            </span>
+          </>
+        )}
       </header>
-      <div className="mr-chat-message-body">
-        {data.fragments.map(renderFragment)}
+      <div className={styles.body} key={resolver.version}>
+        {data.fragments.map((fragment, index) =>
+          renderFragment(fragment, index, data.username, resolver),
+        )}
       </div>
       {children}
     </div>
