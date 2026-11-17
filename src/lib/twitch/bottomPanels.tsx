@@ -1,5 +1,5 @@
 import { createRoot, type Root } from 'react-dom/client'
-import { BottomPanels } from '../../components/BottomPanels'
+import { BottomPanels } from '../../components/panels/BottomPanels'
 import { waitForElement } from '../dom'
 
 const MASONRY_CONTAINER =
