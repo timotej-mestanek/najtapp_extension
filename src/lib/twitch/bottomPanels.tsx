@@ -1,0 +1,143 @@
+import { createRoot, type Root } from 'react-dom/client'
+import { BottomPanels } from '../../components/BottomPanels'
+import { waitForElement } from '../dom'
+
+const MASONRY_CONTAINER =
+  '[data-test-selector="masonry_container_selector"]'
+const TARGET_CHANNEL = 'n4jtik'
+
+interface HiddenElement {
+  element: HTMLElement
+  display: string
+  priority: string
+}
+
+interface MountedPanels {
+  container: HTMLElement
+  mount: HTMLElement
+  root: Root
+  observer: MutationObserver
+  hiddenElements: Map<HTMLElement, HiddenElement>
+}
+
+function isTargetChannel(): boolean {
+  return window.location.pathname.split('/')[1]?.toLowerCase() === TARGET_CHANNEL
+}
+
+export function startBottomPanels(): () => void {
+  let active = true
+  let waiting = false
+  let cancelWait: (() => void) | null = null
+  let mounted: MountedPanels | null = null
+
+  const restoreAndUnmount = () => {
+    if (!mounted) {
+      return
+    }
+
+    const current = mounted
+    mounted = null
+    current.observer.disconnect()
+    current.root.unmount()
+    current.mount.remove()
+
+    for (const { element, display, priority } of current.hiddenElements.values()) {
+      if (display) {
+        element.style.setProperty('display', display, priority)
+      } else {
+        element.style.removeProperty('display')
+      }
+    }
+  }
+
+  const hideElement = (state: MountedPanels, node: Node) => {
+    if (
+      !(node instanceof HTMLElement) ||
+      node === state.mount ||
+      node.contains(state.mount) ||
+      state.hiddenElements.has(node)
+    ) {
+      return
+    }
+
+    state.hiddenElements.set(node, {
+      element: node,
+      display: node.style.getPropertyValue('display'),
+      priority: node.style.getPropertyPriority('display'),
+    })
+    node.style.setProperty('display', 'none', 'important')
+  }
+
+  const mountPanels = (container: HTMLElement) => {
+    if (!active || !isTargetChannel() || mounted) {
+      return
+    }
+
+    const mount = document.createElement('div')
+    mount.className = 'mr-bottom-panels-mount'
+    const state: MountedPanels = {
+      container,
+      mount,
+      root: createRoot(mount),
+      observer: new MutationObserver((records) => {
+        for (const record of records) {
+          record.addedNodes.forEach((node) => hideElement(state, node))
+        }
+      }),
+      hiddenElements: new Map(),
+    }
+
+    Array.from(container.children).forEach((child) =>
+      hideElement(state, child),
+    )
+    container.append(mount)
+    state.observer.observe(container, { childList: true })
+    mounted = state
+    state.root.render(<BottomPanels />)
+  }
+
+  const waitForContainer = () => {
+    if (!active || waiting || mounted || !isTargetChannel()) {
+      return
+    }
+
+    waiting = true
+    cancelWait = waitForElement(MASONRY_CONTAINER, (element) => {
+      waiting = false
+      cancelWait = null
+      mountPanels(element)
+    })
+  }
+
+  const sync = () => {
+    if (!isTargetChannel()) {
+      restoreAndUnmount()
+      return
+    }
+
+    if (
+      mounted &&
+      (!mounted.container.isConnected || !mounted.mount.isConnected)
+    ) {
+      restoreAndUnmount()
+    }
+
+    waitForContainer()
+  }
+
+  const navigationObserver = new MutationObserver(sync)
+  if (document.documentElement) {
+    navigationObserver.observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+    })
+  }
+  waitForContainer()
+
+  return () => {
+    active = false
+    navigationObserver.disconnect()
+    cancelWait?.()
+    restoreAndUnmount()
+  }
+}
