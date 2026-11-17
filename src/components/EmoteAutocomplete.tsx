@@ -5,6 +5,8 @@ import { getCurrentLoginFromCookie } from '../lib/twitch/currentUser'
 import type { ParsedUser } from '../types'
 import styles from './EmoteAutocomplete.module.css'
 import { getTwitchEmotes } from '../lib/twitch/emotes'
+import { setKeyHandler } from '../lib/keyboard'
+import { activateNativeHiding } from '../lib/twitch/nativeAutocomplete'
 
 
 interface ActiveQuery {
@@ -67,6 +69,11 @@ export function EmoteAutocomplete({
   const [account, setAccount] = useState(readLogin)
   const [position, setPosition] = useState<Position>({ left: 8, top: 8, width: 240 })
   const listRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+  if (!activeQuery) return
+  return activateNativeHiding(input)
+}, [activeQuery, input])
 
   
   const emotes = useMemo(
@@ -174,8 +181,8 @@ const matches = useMemo(() => {
       }
     }
 
-    window.addEventListener('keydown', onKeyDown, true)
-    return () => window.removeEventListener('keydown', onKeyDown, true)
+  setKeyHandler(onKeyDown)
+  return () => setKeyHandler(null)
   }, [input])
 
   // Pozice
