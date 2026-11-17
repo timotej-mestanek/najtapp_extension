@@ -12,6 +12,7 @@
     "release:major": "npm version major -m \"chore(release): v%s\" && git push --follow-tags"
   },
   "dependencies": {
+    "framer-motion": "^14.14.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

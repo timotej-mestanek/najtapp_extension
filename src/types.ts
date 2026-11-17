@@ -1,4 +1,6 @@
-import type { CSSProperties } from 'react';
+import type { OverlayConfig } from './overlay';
+
+export type { OverlayConfig, OverlayElement } from './overlay';
 
 
 export type ChatMessagePayload = {
@@ -30,18 +32,6 @@ export interface RawEmoteMapEntry {
 }
 
 export type RawEmotesMap = Record<string, RawEmoteMapEntry[]>;
-
-export interface OverlayElement {
-  id: string;
-  type: 'div' | 'img' | string;
-  src?: string;
-  style: CSSProperties;
-  minLevel?: number;
-}
-
-export interface OverlayConfig {
-  elements: OverlayElement[];
-}
 
 export type RawOverlaysMap = Record<string, string>;
 export type RawOverlaysMeta = Record<string, OverlayConfig>;

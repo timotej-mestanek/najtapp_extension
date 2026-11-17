@@ -87,7 +87,6 @@ function ChatMessage({ data, className, children }: ChatMessageProps) {
         {data.badges.length > 0 && (
           <>
             <span className={styles.separator} aria-hidden="true">
-              
             </span>
             <span className={styles.badges}>
               {data.badges.map((badge, index) => (

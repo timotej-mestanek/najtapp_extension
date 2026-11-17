@@ -45,6 +45,9 @@ export function startChatObserver(): () => void {
     flushFrame = null
 
     for (const message of pendingRemove) {
+      if (targetChannel && isTargetChannel() && container?.contains(message)) {
+        continue
+      }
       runDisposers(message)
     }
     pendingRemove.clear()
