@@ -1,5 +1,7 @@
 export const SEL = {
   chatContainer: '[data-test-selector="chat-scrollable-area__message-container"]',
+  chatInput:
+    '[data-a-target="chat-input"][contenteditable], textarea[data-a-target="chat-input"], input[data-a-target="chat-input"], [data-a-target="chat-input"] [contenteditable], [data-a-target="chat-input"] textarea',
   message: '[data-a-target="chat-line-message"]',
   messageBody:
     '[data-a-target="chat-line-message-body"], .chat-line__message-body',

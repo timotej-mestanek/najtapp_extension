@@ -1,4 +1,4 @@
-import { mountMessage } from './messageRenderer'
+import { initializeMessageRenderer, mountMessage } from './messageRenderer'
 import { parseMessage } from './parseMessage'
 import { SEL } from './selectors'
 
@@ -11,6 +11,7 @@ function isTargetChannel(): boolean {
 
 export function startChatObserver(): () => void {
   console.log('[MR] startChatObserver called');
+  initializeMessageRenderer()
   const pendingAdd = new Set<Element>()
   const pendingRemove = new Set<Element>()
   const disposers = new WeakMap<Element, () => void>()

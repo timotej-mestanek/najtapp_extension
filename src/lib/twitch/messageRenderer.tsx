@@ -145,6 +145,11 @@ function forceRender(): void {
   })
 }
 
+export function initializeMessageRenderer(): void {
+  ensureRoot()
+  forceRender()
+}
+
 export function mountMessage(
   wrapperEl: HTMLElement,
   data: MessageData,
