@@ -120,8 +120,9 @@ const matches = useMemo(() => {
 
   // Sledování inputu
   useEffect(() => {
-    const refresh = () => {
+    const refresh = (e: Event) => {
       const next = findActiveQuery(input)
+      console.log('[MR] refresh', e.type, next, getTextBeforeCaret(input))
       setActiveQuery((prev) => {
         if (prev?.token === next?.token) return prev // žádná změna -> žádný reset
         setSelectedIndex(0)

@@ -41,18 +41,23 @@ export function getTwitchEmotes(input: HTMLElement): TwitchEmote[] {
   if (!data || data.loading || !Array.isArray(data.emoteSets)) return []
 
   const result: TwitchEmote[] = []
-  for (const set of data.emoteSets) {
-    // sety, které sem přidávají FFZ a BTTV, přeskočit
-    if (set.id === 'FrankerFaceZWasHere' || set.id === 'BETTERTTV_EMOTES') continue
+const seenSets = new Set<string>()
+const seenTokens = new Set<string>()
 
-    for (const e of set.emotes ?? []) {
-      if (!e.id || !e.token) continue
-      result.push({
-        id: e.id,
-        trigger: e.token,
-        fullImageUrl: `https://static-cdn.jtvnw.net/emoticons/v2/${e.id}/default/dark/2.0`,
-      })
-    }
+for (const set of data.emoteSets) {
+  if (set.id === 'FrankerFaceZWasHere' || set.id === 'BETTERTTV_EMOTES') continue
+  if (seenSets.has(set.id)) continue
+  seenSets.add(set.id)
+
+  for (const e of set.emotes ?? []) {
+    if (!e.id || !e.token || seenTokens.has(e.token)) continue
+    seenTokens.add(e.token)
+    result.push({
+      id: e.id,
+      trigger: e.token,
+      fullImageUrl: `https://static-cdn.jtvnw.net/emoticons/v2/${e.id}/default/dark/2.0`,
+    })
   }
-  return result
+}
+return result
 }
