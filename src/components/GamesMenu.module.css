@@ -1,0 +1,217 @@
+.games {
+  box-sizing: border-box;
+  display: flex;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  gap: 6px;
+  overflow: hidden;
+  padding: 2px;
+  color: #efeff1;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+.gamePicker {
+  display: grid;
+  min-width: 0;
+  flex: 0 0 auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.gameChoice {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 8px;
+  background: rgb(255 255 255 / 4%);
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.gameChoice[aria-pressed='true'] {
+  border-color: rgb(145 71 255 / 75%);
+  background: rgb(145 71 255 / 18%);
+}
+
+.gameChoice:disabled {
+  cursor: default;
+}
+
+.gameChoice strong {
+  font-size: 13px;
+}
+
+.gameChoice span {
+  display: -webkit-box;
+  overflow: hidden;
+  color: #adadb8;
+  font-size: 11px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+}
+
+.gameForm {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 10px;
+  background: rgb(0 0 0 / 18%);
+}
+
+.formHeading,
+.optionRow,
+.playRow {
+  display: flex;
+  min-width: 0;
+  align-items: end;
+  gap: 8px;
+}
+
+.formHeading {
+  align-items: center;
+  justify-content: space-between;
+}
+
+.formHeading h3 {
+  margin: 2px 0 0;
+  font-size: 15px;
+}
+
+.eyebrow {
+  color: #bf94ff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.field {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  color: #adadb8;
+  font-size: 11px;
+}
+
+.field select,
+.field input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 8px;
+  border: 1px solid rgb(255 255 255 / 16%);
+  border-radius: 6px;
+  background: #222226;
+  color: #efeff1;
+  font: inherit;
+  font-size: 12px;
+}
+
+.field select:focus-visible,
+.field input:focus-visible,
+.gameChoice:focus-visible,
+.playButton:focus-visible {
+  outline: 2px solid #bf94ff;
+  outline-offset: 2px;
+}
+
+.playRow {
+  align-items: end;
+}
+
+.playButton {
+  min-height: 36px;
+  flex: 0 0 auto;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 7px;
+  background: #9147ff;
+  color: #fff;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.playButton:hover:not(:disabled) {
+  background: #a970ff;
+}
+
+.playButton:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.serverNote,
+.error,
+.notice {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.serverNote,
+.notice {
+  color: #adadb8;
+}
+
+.error {
+  color: #ff9a9a;
+}
+
+.result {
+  display: flex;
+  min-width: 0;
+  overflow: hidden;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: 7px;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.resultWin {
+  background: rgb(30 150 90 / 14%);
+}
+
+.resultLoss {
+  background: rgb(255 255 255 / 5%);
+}
+
+@media (max-width: 560px) {
+  .gamePicker {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .optionRow > * {
+    min-width: 0;
+    flex: 1 1 0;
+  }
+}
+
+@media (max-height: 480px) {
+  .gameChoice span {
+    display: none;
+  }
+
+  .gameForm {
+    gap: 4px;
+    padding: 6px;
+  }
+}

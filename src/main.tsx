@@ -4,8 +4,6 @@ import { startCurrentLoginLogger } from './lib/twitch/currentUser'
 import { installKeyboardCapture } from './lib/keyboard'
 import { installNativeAutocompleteHider } from './lib/twitch/nativeAutocomplete'
 
-console.log("[MR] main.tsx loaded");
-
 installKeyboardCapture()
 installNativeAutocompleteHider()
 

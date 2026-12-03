@@ -1,6 +1,7 @@
 import { initializeMessageRenderer, mountMessage } from './messageRenderer'
 import { parseMessage } from './parseMessage'
 import { SEL } from './selectors'
+import { waitForElement } from '../dom'
 
 const PROCESSED_ATTRIBUTE = 'data-mr-processed'
 const TARGET_CHANNEL = 'n4jtik'
@@ -10,7 +11,6 @@ function isTargetChannel(): boolean {
 }
 
 export function startChatObserver(): () => void {
-  console.log('[MR] startChatObserver called');
   initializeMessageRenderer()
   const pendingAdd = new Set<Element>()
   const pendingRemove = new Set<Element>()
@@ -18,9 +18,8 @@ export function startChatObserver(): () => void {
 
   let container: Element | null = null
   let flushFrame: number | null = null
-  let watchFrame: number | null = null
+  let cancelWait: (() => void) | null = null
   let active = true
-  let missingContainerLogged = false
   let targetChannel = isTargetChannel()
 
   const queueMessages = (node: Node, target: Set<Element>) => {
@@ -66,7 +65,6 @@ export function startChatObserver(): () => void {
 
       message.setAttribute(PROCESSED_ATTRIBUTE, '')
       const data = parseMessage(message)
-      console.log('[MR] parsed chat message', data)
       disposers.set(message, mountMessage(message, data))
     }
     pendingAdd.clear()
@@ -93,6 +91,7 @@ export function startChatObserver(): () => void {
   }
 
   const observer = new MutationObserver(processRecords)
+  let containerParentObserver: MutationObserver | null = null
 
   const syncTargetChannel = () => {
     const isTarget = isTargetChannel()
@@ -118,18 +117,25 @@ export function startChatObserver(): () => void {
       queueMessages(container, pendingRemove)
       pendingAdd.clear()
       observer.disconnect()
+      containerParentObserver?.disconnect()
+      containerParentObserver = null
       scheduleFlush()
     }
 
     container = nextContainer
     if (container) {
-      missingContainerLogged = false
-      console.log(
-        '[MR] chat container attached',
-        container.querySelectorAll(SEL.message).length,
-        'existing messages',
-      )
       observer.observe(container, { childList: true, subtree: true })
+      const currentContainer = container
+      const parent = currentContainer.parentElement
+      if (parent) {
+        containerParentObserver = new MutationObserver(() => {
+          if (container === currentContainer && !currentContainer.isConnected) {
+            attach(null)
+            waitForContainer()
+          }
+        })
+        containerParentObserver.observe(parent, { childList: true })
+      }
       if (targetChannel) {
         queueMessages(container, pendingAdd)
       }
@@ -137,34 +143,60 @@ export function startChatObserver(): () => void {
     }
   }
 
-  const watchContainer = () => {
-    if (!active) {
+  const waitForContainer = () => {
+    if (!active || !targetChannel || container || cancelWait) {
       return
     }
 
-    syncTargetChannel()
-    const nextContainer = document.querySelector(SEL.chatContainer)
-    if (!nextContainer && !container && !missingContainerLogged) {
-      console.warn('[MR] chat container not found', SEL.chatContainer)
-      missingContainerLogged = true
+    let foundContainer = false
+    const cancel = waitForElement(SEL.chatContainer, (element) => {
+      foundContainer = true
+      cancelWait = null
+      attach(element)
+    })
+    if (!foundContainer) {
+      cancelWait = cancel
     }
-    attach(nextContainer)
-    watchFrame = requestAnimationFrame(watchContainer)
   }
 
-  watchFrame = requestAnimationFrame(watchContainer)
+  const handleNavigation = () => {
+    syncTargetChannel()
+    if (!targetChannel) {
+      cancelWait?.()
+      cancelWait = null
+      return
+    }
+
+    if (container && !container.isConnected) {
+      attach(null)
+    }
+    waitForContainer()
+  }
+
+  const handleClick = () => {
+    queueMicrotask(handleNavigation)
+  }
+
+  window.addEventListener('popstate', handleNavigation)
+  window.addEventListener('hashchange', handleNavigation)
+  window.addEventListener('click', handleClick, true)
+  waitForContainer()
 
   return () => {
     active = false
-    if (watchFrame !== null) {
-      cancelAnimationFrame(watchFrame)
-    }
+    window.removeEventListener('popstate', handleNavigation)
+    window.removeEventListener('hashchange', handleNavigation)
+    window.removeEventListener('click', handleClick, true)
+    cancelWait?.()
+    cancelWait = null
     if (flushFrame !== null) {
       cancelAnimationFrame(flushFrame)
     }
 
     collectRecords(observer.takeRecords())
     observer.disconnect()
+    containerParentObserver?.disconnect()
+    containerParentObserver = null
     if (container) {
       queueMessages(container, pendingRemove)
     }

@@ -108,10 +108,20 @@ export default function ChatRoot({ children }: ChatRootProps) {
           )
           waitForChatInput()
         })
-        observer.observe(document.documentElement, {
-          childList: true,
-          subtree: true,
-        })
+        if (input.parentElement) {
+          observer.observe(input.parentElement, {
+            childList: true,
+            subtree: true,
+          })
+          if (input.parentElement.parentElement) {
+            observer.observe(input.parentElement.parentElement, {
+              childList: true,
+            })
+          }
+        }
+        if (document.body) {
+          observer.observe(document.body, { childList: true })
+        }
       })
 
       if (!foundInput) {

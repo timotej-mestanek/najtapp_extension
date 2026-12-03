@@ -1,7 +1,12 @@
 const LOGIN_COOKIE_NAME = 'login'
+const AUTH_TOKEN_COOKIE_NAME = 'auth-token'
 const CHECK_INTERVAL_MS = 60_000
+
 const loginCookiePattern = new RegExp(
   `(?:^|;\\s*)${LOGIN_COOKIE_NAME}=([^;]*)`,
+)
+const authTokenCookiePattern = new RegExp(
+  `(?:^|;\\s*)${AUTH_TOKEN_COOKIE_NAME}=([^;]*)`,
 )
 
 export function getCurrentLoginFromCookie(): string | null {
@@ -14,6 +19,19 @@ export function getCurrentLoginFromCookie(): string | null {
     return decodeURIComponent(match[1]) || null
   } catch {
     throw new Error('The Twitch login cookie has an invalid encoding.')
+  }
+}
+
+export function getTwitchAuthTokenFromCookie(): string | null {
+  const match = authTokenCookiePattern.exec(document.cookie)
+  if (!match) {
+    return null
+  }
+
+  try {
+    return decodeURIComponent(match[1]) || null
+  } catch {
+    throw new Error('The Twitch auth-token cookie has an invalid encoding.')
   }
 }
 

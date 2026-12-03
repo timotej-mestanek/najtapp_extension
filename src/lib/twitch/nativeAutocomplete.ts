@@ -11,8 +11,11 @@ export function installNativeAutocompleteHider(): () => void {
   return () => style.remove()
 }
 
-export function markNativeAutocomplete(input: HTMLElement): void {
-  for (const list of document.querySelectorAll<HTMLElement>(NATIVE_LIST)) {
+export function markNativeAutocomplete(
+  input: HTMLElement,
+  root: ParentNode = document,
+): void {
+  for (const list of root.querySelectorAll<HTMLElement>(NATIVE_LIST)) {
     if (list.contains(input)) continue
 
     let el = list
@@ -26,11 +29,14 @@ export function markNativeAutocomplete(input: HTMLElement): void {
 
 export function activateNativeHiding(input: HTMLElement): () => void {
   const root = document.documentElement
+  const inputRoot = input.parentElement?.parentElement ?? document.body
   root.setAttribute(ACTIVE_ATTR, '')
-  markNativeAutocomplete(input)
+  markNativeAutocomplete(input, inputRoot)
 
-  const observer = new MutationObserver(() => markNativeAutocomplete(input))
-  observer.observe(document.body, { childList: true, subtree: true })
+  const observer = new MutationObserver(() =>
+    markNativeAutocomplete(input, inputRoot),
+  )
+  observer.observe(inputRoot, { childList: true, subtree: true })
 
   return () => {
     observer.disconnect()

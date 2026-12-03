@@ -66,3 +66,343 @@
   color: #adadb8;
   overflow-wrap: anywhere;
 }
+
+.menuToggle {
+  position: fixed;
+  z-index: 2147483647;
+  bottom: 0;
+  left: 50%;
+  display: grid;
+  width: 76px;
+  height: 36px;
+  place-items: center;
+  padding: 0;
+  translate: -50% 0;
+  border: 1px solid rgb(255 255 255 / 24%);
+  border-bottom: 0;
+  border-radius: 40px 40px 0 0;
+  background: #18181b;
+  box-shadow: 0 -4px 18px rgb(0 0 0 / 30%);
+  color: #efeff1;
+  cursor: pointer;
+  transform-origin: center bottom;
+  transition: transform 160ms ease, background-color 160ms ease;
+}
+
+.menuToggle:hover {
+  background: #26262c;
+  transform: scale(1.2);
+}
+
+.menuToggle:focus-visible {
+  outline: 2px solid #bf94ff;
+  outline-offset: -4px;
+}
+
+.menuIcon {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  transition: transform 160ms ease;
+}
+
+.menuToggle[aria-expanded='true'] .menuIcon {
+  transform: rotate(180deg);
+}
+
+.menuBackdrop {
+  position: fixed;
+  z-index: 2147483645;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: rgb(0 0 0 / 10%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease, visibility 180ms;
+  visibility: hidden;
+}
+
+.menuBackdropOpen {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+}
+
+.menuPanel {
+  position: fixed;
+  z-index: 2147483646;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100vw;
+  height: min(420px, 95vh);
+  padding: 12px 18px 16px;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-bottom: 0;
+  border-radius: 14px 14px 0 0;
+  background: #18181b;
+  box-shadow: 0 -6px 24px rgb(0 0 0 / 45%);
+  color: #efeff1;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  opacity: 0;
+  transform: translateY(calc(100% + 8px));
+  transition: transform 220ms ease, opacity 180ms ease, visibility 220ms;
+  visibility: hidden;
+}
+
+.menuPanelOpen {
+  opacity: 1;
+  transform: translateY(0);
+  visibility: visible;
+}
+
+.menuHeader {
+  display: flex;
+  min-height: 28px;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.menuClose {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 6%);
+  color: #efeff1;
+  cursor: pointer;
+}
+
+.menuClose svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+
+.menuClose:hover {
+  background: rgb(255 255 255 / 14%);
+}
+
+.menuClose:focus-visible {
+  outline: 2px solid #bf94ff;
+  outline-offset: 2px;
+}
+
+.menuTabs {
+  display: flex;
+  min-width: 0;
+  flex-wrap: nowrap;
+  gap: 4px;
+  margin: 6px 0 8px;
+  border-bottom: 1px solid rgb(255 255 255 / 12%);
+}
+
+.menuTab {
+  all: unset;
+  min-width: 0;
+  flex: 1 1 0;
+  overflow: hidden;
+  padding: 7px 2px;
+  border-bottom: 2px solid transparent;
+  color: #adadb8;
+  cursor: pointer;
+  font-size: 12px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menuTab[aria-current='page'] {
+  border-bottom-color: #9147ff;
+  color: #efeff1;
+}
+
+.menuTab:hover,
+.menuTab:focus-visible {
+  color: #fff;
+}
+
+.menuTab:focus-visible,
+.emoteInsert:focus-visible,
+.favoriteButton:focus-visible {
+  outline: 2px solid #bf94ff;
+  outline-offset: 2px;
+}
+
+.menuContent {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+}
+
+.accountInfo {
+  color: #adadb8;
+  font-size: 12px;
+}
+
+@media (max-height: 480px) {
+  .menuPanel {
+    height: 100vh;
+    padding: 8px 18px;
+  }
+
+  .menuHeader {
+    min-height: 24px;
+  }
+
+  .menuTabs {
+    margin: 4px 0 6px;
+  }
+
+  .menuTab {
+    padding-block: 5px;
+  }
+}
+
+.menuContentNoScroll {
+  overflow: hidden;
+}
+
+.gameTabPanel {
+  height: 100%;
+  min-height: 0;
+}
+
+.gameTabPanel[hidden] {
+  display: none;
+}
+
+.emoteGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 8px;
+  padding: 4px 2px 8px;
+}
+
+.emoteCard {
+  position: relative;
+  min-width: 0;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 5%);
+}
+
+.emoteInsert {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  min-height: 84px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 10px 24px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.emoteInsert:hover {
+  background: rgb(145 71 255 / 22%);
+}
+
+.emoteInsert img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+.emoteName {
+  max-width: 100%;
+  overflow: hidden;
+  color: #efeff1;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.favoriteButton {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 45%);
+  color: #efeff1;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.favoriteButton[aria-pressed='true'] {
+  color: #ffd479;
+}
+
+.menuMessage {
+  margin: 12px 4px;
+  color: #adadb8;
+  font-size: 13px;
+}
+
+.settingsPanel {
+  max-width: 560px;
+  margin: 4px auto;
+}
+
+.settingRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 5%);
+  cursor: pointer;
+}
+
+.settingRow span {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.settingRow small {
+  color: #adadb8;
+}
+
+.settingRow input {
+  width: 16px;
+  height: 16px;
+  accent-color: #9147ff;
+}
+
+.accountInfo {
+  margin: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menuToggle,
+  .menuIcon,
+  .menuPanel,
+  .menuBackdrop {
+    transition-duration: 0.01ms;
+  }
+}

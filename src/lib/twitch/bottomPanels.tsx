@@ -17,6 +17,7 @@ interface MountedPanels {
   mount: HTMLElement
   root: Root
   observer: MutationObserver
+  containerObserver: MutationObserver
   hiddenElements: Map<HTMLElement, HiddenElement>
 }
 
@@ -38,6 +39,7 @@ export function startBottomPanels(): () => void {
     const current = mounted
     mounted = null
     current.observer.disconnect()
+    current.containerObserver.disconnect()
     current.root.unmount()
     current.mount.remove()
 
@@ -84,6 +86,12 @@ export function startBottomPanels(): () => void {
           record.addedNodes.forEach((node) => hideElement(state, node))
         }
       }),
+      containerObserver: new MutationObserver(() => {
+        if (!container.isConnected || !mount.isConnected) {
+          restoreAndUnmount()
+          waitForContainer()
+        }
+      }),
       hiddenElements: new Map(),
     }
 
@@ -92,6 +100,11 @@ export function startBottomPanels(): () => void {
     )
     container.append(mount)
     state.observer.observe(container, { childList: true })
+    if (container.parentElement) {
+      state.containerObserver.observe(container.parentElement, {
+        childList: true,
+      })
+    }
     mounted = state
     state.root.render(<BottomPanels />)
   }
@@ -125,18 +138,19 @@ export function startBottomPanels(): () => void {
     waitForContainer()
   }
 
-  const navigationObserver = new MutationObserver(sync)
-  if (document.documentElement) {
-    navigationObserver.observe(document.documentElement, {
-      childList: true,
-      subtree: true,
-    })
+  const handleClick = () => {
+    queueMicrotask(sync)
   }
+  window.addEventListener('popstate', sync)
+  window.addEventListener('hashchange', sync)
+  window.addEventListener('click', handleClick, true)
   waitForContainer()
 
   return () => {
     active = false
-    navigationObserver.disconnect()
+    window.removeEventListener('popstate', sync)
+    window.removeEventListener('hashchange', sync)
+    window.removeEventListener('click', handleClick, true)
     cancelWait?.()
     restoreAndUnmount()
   }
