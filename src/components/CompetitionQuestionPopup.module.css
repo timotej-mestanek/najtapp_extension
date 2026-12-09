@@ -1,0 +1,35 @@
+.popup {
+  position: fixed;
+  z-index: 2147483647;
+  box-sizing: border-box;
+  max-height: min(260px, 40vh);
+  overflow: auto;
+  padding: 14px 16px;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 12px;
+  background: #18181b;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 45%);
+  color: #efeff1;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.win {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.winTitle {
+  color: #bf94ff;
+  font-size: 1.15em;
+  font-weight: 700;
+}
+
+.winText {
+  font-weight: 600;
+}

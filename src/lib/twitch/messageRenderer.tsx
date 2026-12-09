@@ -2,7 +2,11 @@ import { createRoot, type Root } from 'react-dom/client'
 import { flushSync } from 'react-dom'
 import { Chat } from '../../components/Chat'
 import ChatRoot from '../../components/ChatRoot'
-import type { MessageData } from './parseMessage'
+import {
+  getCompetitionMessageEvent,
+  type CompetitionPopup,
+  type MessageData,
+} from './parseMessage'
 
 interface MountedMessage {
   host: HTMLElement
@@ -22,10 +26,15 @@ const messages = new Map<string, MountedMessage>()
 const seenMessageIds = new Set<string>()
 const seenMessageOrder: string[] = []
 const MAX_SEEN_MESSAGES = 500
+const COMPETITION_QUESTION_DURATION_MS = 30_000
+const COMPETITION_WIN_DURATION_MS = 3_000
 let root: Root | null = null
 let renderScheduled = false
 let initialScrollPending = true
 let initialScrollResetScheduled = false
+let competitionPopup: CompetitionPopup | null = null
+let competitionPopupTimer: ReturnType<typeof setTimeout> | null = null
+let competitionPopupVersion = 0
 
 function getUniqueMessageId(id: string): string {
   if (!messages.has(id)) {
@@ -53,6 +62,40 @@ function claimEntryAnimation(id: string): boolean {
     }
   }
   return true
+}
+
+function updateCompetitionQuestion(data: MessageData): void {
+  const event = getCompetitionMessageEvent(data)
+  if (!event) {
+    return
+  }
+
+  competitionPopupVersion += 1
+  if (competitionPopupTimer) {
+    clearTimeout(competitionPopupTimer)
+    competitionPopupTimer = null
+  }
+
+  if (event.type === 'close') {
+    competitionPopup = null
+    return
+  }
+
+  competitionPopup = event
+  const version = competitionPopupVersion
+  const duration =
+    event.type === 'win'
+      ? COMPETITION_WIN_DURATION_MS
+      : COMPETITION_QUESTION_DURATION_MS
+  competitionPopupTimer = setTimeout(() => {
+    if (version !== competitionPopupVersion) {
+      return
+    }
+
+    competitionPopup = null
+    competitionPopupTimer = null
+    forceRender()
+  }, duration)
 }
 
 function findScrollableAncestor(element: HTMLElement): HTMLElement | null {
@@ -132,7 +175,7 @@ function forceRender(): void {
 
     flushSync(() => {
       root?.render(
-        <ChatRoot>
+        <ChatRoot competitionPopup={competitionPopup}>
           <Chat
             messages={Array.from(messages.entries()).map(([id, entry]) => ({
               id,
@@ -254,6 +297,7 @@ export function mountMessage(
     data,
     animateOnMount: claimEntryAnimation(messageId),
   })
+  updateCompetitionQuestion(data)
   forceRender()
 
   let disposed = false

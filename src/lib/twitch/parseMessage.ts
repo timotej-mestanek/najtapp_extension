@@ -22,6 +22,52 @@ export interface MessageData {
   rawText: string
 }
 
+export type CompetitionPopup =
+  | { type: 'question'; text: string }
+  | { type: 'win'; text: string }
+
+export type CompetitionMessageEvent = CompetitionPopup | { type: 'close' }
+
+const COMPETITION_USERNAME = 'n4jtik'
+const QUESTION_TRIGGER = '🎮'
+const WIN_TRIGGER = '🏆'
+const CLOSE_TRIGGER = '⌛'
+
+function messageContainsTrigger(data: MessageData, trigger: string): boolean {
+  return (
+    data.rawText.includes(trigger) ||
+    data.fragments.some(
+      (fragment) =>
+        fragment.type === 'emote' && fragment.code.includes(trigger),
+    )
+  )
+}
+
+export function getCompetitionMessageEvent(
+  data: MessageData,
+): CompetitionMessageEvent | null {
+  if (data.username.toLowerCase() !== COMPETITION_USERNAME) {
+    return null
+  }
+
+  if (messageContainsTrigger(data, WIN_TRIGGER)) {
+    return {
+      type: 'win',
+      text: data.rawText.replace(/🏆\uFE0F?/u, '').trim(),
+    }
+  }
+
+  if (messageContainsTrigger(data, CLOSE_TRIGGER)) {
+    return { type: 'close' }
+  }
+
+  if (messageContainsTrigger(data, QUESTION_TRIGGER)) {
+    return { type: 'question', text: data.rawText }
+  }
+
+  return null
+}
+
 function hashMessage(value: string): string {
   let hash = 2166136261
   for (const character of value) {

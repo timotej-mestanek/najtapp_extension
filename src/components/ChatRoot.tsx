@@ -10,8 +10,11 @@ import { useEmotesData } from '../hooks/useEmotesData'
 import type { ParsedUser } from '../types'
 import { EmoteContext, type EmoteResolver } from '../lib/emotes/EmoteContext'
 import { waitForElement } from '../lib/dom'
+import type { CompetitionPopup as CompetitionPopupState } from '../lib/twitch/parseMessage'
 import { SEL } from '../lib/twitch/selectors'
 import { EmoteAutocomplete } from './EmoteAutocomplete'
+import popupStyles from './CompetitionQuestionPopup.module.css'
+import { motion } from 'framer-motion'
 
 interface ChatInputMount {
   input: HTMLElement
@@ -23,15 +26,118 @@ interface RegexCache {
   regexes: Map<string, RegExp>
 }
 
+interface PopupPosition {
+  left: number
+  top: number
+  width: number
+}
+
+interface CompetitionQuestionPopupProps {
+  input: HTMLElement
+  popup: CompetitionPopupState
+}
+
+function CompetitionQuestionPopup({
+  input,
+  popup,
+}: CompetitionQuestionPopupProps) {
+  const popupRef = useRef<HTMLDivElement>(null)
+  const [position, setPosition] = useState<PopupPosition>({
+    left: 8,
+    top: 8,
+    width: 240,
+  })
+
+  useEffect(() => {
+    const updatePosition = () => {
+      const container =
+        input.closest<HTMLElement>('form') ?? input.parentElement ?? input
+      const rect = container.getBoundingClientRect()
+      const width = Math.min(
+        Math.max(rect.width, input.getBoundingClientRect().width),
+        Math.max(0, window.innerWidth - 16),
+      )
+      const height = Math.min(
+        popupRef.current?.getBoundingClientRect().height ?? 96,
+        Math.max(0, window.innerHeight - 16),
+      )
+      const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8))
+      const above = rect.top - height - 8
+      const top =
+        above >= 8
+          ? above
+          : Math.min(rect.bottom + 8, window.innerHeight - height - 8)
+
+      setPosition({ left, top: Math.max(8, top), width })
+    }
+
+    updatePosition()
+    window.addEventListener('resize', updatePosition)
+    window.addEventListener('scroll', updatePosition, true)
+    const resizeObserver = new ResizeObserver(updatePosition)
+    if (popupRef.current) {
+      resizeObserver.observe(popupRef.current)
+    }
+
+    return () => {
+      window.removeEventListener('resize', updatePosition)
+      window.removeEventListener('scroll', updatePosition, true)
+      resizeObserver.disconnect()
+    }
+  }, [input, popup])
+
+  return (
+    <div
+      ref={popupRef}
+      className={popupStyles.popup}
+      role="status"
+      aria-live="assertive"
+      style={{
+        left: position.left,
+        top: position.top,
+        width: position.width,
+      }}
+    >
+      <motion.div
+        key={`${popup.type}-${popup.text}`}
+        initial={
+          popup.type === 'win'
+            ? { opacity: 0, scale: 0.82, y: 14, rotate: -2 }
+            : { opacity: 0, y: 8 }
+        }
+        animate={{ opacity: 1, scale: 1, y: 0, rotate: 0 }}
+        transition={
+          popup.type === 'win'
+            ? { type: 'spring', stiffness: 360, damping: 20 }
+            : { duration: 0.2, ease: 'easeOut' }
+        }
+      >
+        {popup.type === 'win' ? (
+          <div className={popupStyles.win}>
+            <strong className={popupStyles.winTitle}>🎉 Gratulujeme!</strong>
+            {popup.text && <div className={popupStyles.winText}>{popup.text}</div>}
+          </div>
+        ) : (
+          popup.text
+        )}
+      </motion.div>
+    </div>
+  )
+}
+
 function escapeRegex(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
 interface ChatRootProps {
   children?: ReactNode
+  competitionPopup: CompetitionPopupState | null
 }
 
-export default function ChatRoot({ children }: ChatRootProps) {
+export default function ChatRoot({
+  children,
+  competitionPopup,
+}: ChatRootProps) {
   const { users, isLoading, error } = useEmotesData()
   const [version, setVersion] = useState(0)
   const [chatInputMount, setChatInputMount] = useState<ChatInputMount | null>(
@@ -181,12 +287,20 @@ export default function ChatRoot({ children }: ChatRootProps) {
       {children}
       {chatInputMount &&
         createPortal(
-          <EmoteAutocomplete
-            input={chatInputMount.input}
-            users={users}
-            isLoading={isLoading}
-            error={error}
-          />,
+          <>
+            <EmoteAutocomplete
+              input={chatInputMount.input}
+              users={users}
+              isLoading={isLoading}
+              error={error}
+            />
+            {competitionPopup !== null && (
+              <CompetitionQuestionPopup
+                input={chatInputMount.input}
+                popup={competitionPopup}
+              />
+            )}
+          </>,
           chatInputMount.mount,
         )}
     </EmoteContext.Provider>
