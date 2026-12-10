@@ -12,6 +12,8 @@ interface MountedMessage {
   host: HTMLElement
   data: MessageData
   animateOnMount: boolean
+  activateMessageRender: (compact: boolean) => void
+  deactivateMessageRender: () => void
 }
 
 const MESSAGE_LAYOUT_PROPERTIES = [
@@ -20,6 +22,9 @@ const MESSAGE_LAYOUT_PROPERTIES = [
   'max-height',
   'overflow-x',
   'overflow-y',
+  'width',
+  'box-sizing',
+  'padding',
 ] as const
 
 const messages = new Map<string, MountedMessage>()
@@ -213,22 +218,56 @@ export function mountMessage(
   const originalChildren = Array.from(wrapperEl.children).filter(
     (child): child is HTMLElement => child instanceof HTMLElement,
   )
-  wrapperEl.style.setProperty('height', 'auto', 'important')
-  wrapperEl.style.setProperty('min-height', '0', 'important')
-  wrapperEl.style.setProperty('max-height', 'none', 'important')
-  wrapperEl.style.setProperty('overflow-x', 'visible', 'important')
-  wrapperEl.style.setProperty('overflow-y', 'visible', 'important')
   const originalDisplays = originalChildren.map((child) => child.style.display)
-  originalChildren.forEach((child) => {
-    child.style.display = 'none'
-  })
 
   const host = document.createElement('div')
   host.className = 'mr-message-host'
-  host.style.display = 'block'
+  host.style.display = 'none'
   host.style.width = '100%'
+  host.style.maxWidth = '100%'
+  host.style.flex = '1 1 100%'
+  host.style.boxSizing = 'border-box'
   host.style.minWidth = '0'
   wrapperEl.append(host)
+
+  let messageRenderActive = false
+  const activateMessageRender = (compact: boolean) => {
+    if (messageRenderActive) {
+      return
+    }
+    messageRenderActive = true
+    wrapperEl.style.setProperty('height', 'auto', 'important')
+    wrapperEl.style.setProperty('min-height', '0', 'important')
+    wrapperEl.style.setProperty('max-height', 'none', 'important')
+    wrapperEl.style.setProperty('overflow-x', 'visible', 'important')
+    wrapperEl.style.setProperty('overflow-y', 'visible', 'important')
+    wrapperEl.style.setProperty('width', '100%', 'important')
+    wrapperEl.style.setProperty('box-sizing', 'border-box', 'important')
+    if (compact) {
+      wrapperEl.style.setProperty('padding', '0', 'important')
+    }
+    originalChildren.forEach((child) => {
+      child.style.display = 'none'
+    })
+    host.style.display = 'block'
+  }
+  const deactivateMessageRender = () => {
+    if (!messageRenderActive) {
+      return
+    }
+    messageRenderActive = false
+    host.style.display = 'none'
+    originalChildren.forEach((child, index) => {
+      child.style.display = originalDisplays[index] ?? ''
+    })
+    for (const { property, value, priority } of originalLayout) {
+      if (value) {
+        wrapperEl.style.setProperty(property, value, priority)
+      } else {
+        wrapperEl.style.removeProperty(property)
+      }
+    }
+  }
 
   let overlayArticle: HTMLElement | null = null
   const observedOverlayElements = new WeakSet<Element>()
@@ -296,6 +335,8 @@ export function mountMessage(
     host,
     data,
     animateOnMount: claimEntryAnimation(messageId),
+    activateMessageRender,
+    deactivateMessageRender,
   })
   updateCompetitionQuestion(data)
   forceRender()
@@ -310,19 +351,10 @@ export function mountMessage(
     if (messages.get(messageId)?.host === host) {
       messages.delete(messageId)
     }
+    deactivateMessageRender()
     mutationObserver.disconnect()
     resizeObserver.disconnect()
     host.remove()
-    originalChildren.forEach((child, index) => {
-      child.style.display = originalDisplays[index] ?? ''
-    })
-    for (const { property, value, priority } of originalLayout) {
-      if (value) {
-        wrapperEl.style.setProperty(property, value, priority)
-      } else {
-        wrapperEl.style.removeProperty(property)
-      }
-    }
     forceRender()
   }
 }

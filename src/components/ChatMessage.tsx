@@ -6,6 +6,7 @@ import styles from './ChatMessage.module.css'
 export interface ChatMessageProps {
   data: MessageData
   className?: string
+  variant?: 'default' | 'overlay'
   children?: ReactNode
 }
 
@@ -66,11 +67,41 @@ function renderFragment(
   }
 }
 
-function ChatMessage({ data, className, children }: ChatMessageProps) {
+function ChatMessage({
+  data,
+  className,
+  variant = 'overlay',
+  children,
+}: ChatMessageProps) {
   const resolver = useEmoteResolver()
-  const containerClassName = [styles.message, className]
+  const containerClassName = [
+    styles.message,
+    variant === 'default' && styles.defaultMessage,
+    className,
+  ]
     .filter(Boolean)
     .join(' ')
+  const username = (
+    <span
+      className={styles.username}
+      style={data.usernameColor ? { color: data.usernameColor } : undefined}
+    >
+      {data.username}
+    </span>
+  )
+  const badges = data.badges.length > 0 && (
+    <span className={styles.badges}>
+      {data.badges.map((badge, index) => (
+        <img
+          key={`${badge.id}-${index}`}
+          className={styles.badge}
+          src={badge.url}
+          alt={badge.title}
+          title={badge.title}
+        />
+      ))}
+    </span>
+  )
 
   return (
     <div className={containerClassName}>
@@ -78,27 +109,18 @@ function ChatMessage({ data, className, children }: ChatMessageProps) {
         {data.timestamp && (
           <time className={styles.timestamp}>{data.timestamp}</time>
         )}
-        <span
-          className={styles.username}
-          style={data.usernameColor ? { color: data.usernameColor } : undefined}
-        >
-          {data.username}
-        </span>
-        {data.badges.length > 0 && (
+        {variant === 'default' ? (
           <>
-            <span className={styles.separator} aria-hidden="true">
-            </span>
-            <span className={styles.badges}>
-              {data.badges.map((badge, index) => (
-                <img
-                  key={`${badge.id}-${index}`}
-                  className={styles.badge}
-                  src={badge.url}
-                  alt={badge.title}
-                  title={badge.title}
-                />
-              ))}
-            </span>
+            {badges}
+            {username}
+          </>
+        ) : (
+          <>
+            {username}
+            {data.badges.length > 0 && (
+              <span className={styles.separator} aria-hidden="true" />
+            )}
+            {badges}
           </>
         )}
       </header>

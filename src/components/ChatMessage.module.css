@@ -20,6 +20,47 @@
   background-color: rgb(255 255 255 / 4%);
 }
 
+.defaultMessage {
+  display: block;
+  flex: 0 0 100%;
+  min-height: 0;
+  width: 100%;
+  padding: 0;
+  text-align: left;
+}
+
+.defaultMessage .header {
+  display: inline;
+  gap: 0;
+  white-space: normal;
+}
+
+.defaultMessage .timestamp {
+  margin-right: 0.3em;
+}
+
+.defaultMessage .username::after {
+  content: ':';
+}
+
+.defaultMessage .separator {
+  display: none;
+}
+
+.defaultMessage .badges {
+  margin-right: 0.3em;
+}
+
+.defaultMessage .body {
+  display: inline;
+  width: auto;
+}
+
+.defaultMessage .body::before {
+  content: ' ';
+  white-space: pre;
+}
+
 
 
 .badges {
