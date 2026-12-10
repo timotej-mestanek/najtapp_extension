@@ -3,6 +3,7 @@ import { startBottomPanels } from './lib/twitch/bottomPanels'
 import { startCurrentLoginLogger } from './lib/twitch/currentUser'
 import { installKeyboardCapture } from './lib/keyboard'
 import { installNativeAutocompleteHider } from './lib/twitch/nativeAutocomplete'
+import { startUpdateNotifier } from './lib/update-notifier'
 
 installKeyboardCapture()
 installNativeAutocompleteHider()
@@ -10,3 +11,4 @@ installNativeAutocompleteHider()
 startChatObserver()
 startBottomPanels()
 startCurrentLoginLogger()
+startUpdateNotifier()
