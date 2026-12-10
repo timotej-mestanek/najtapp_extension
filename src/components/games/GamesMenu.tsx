@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
-import { getTwitchAuthTokenFromCookie } from '../lib/twitch/currentUser'
+import { getTwitchAuthTokenFromCookie } from '../../lib/twitch/currentUser'
 import styles from './GamesMenu.module.css'
 
 type Currency = 'discord' | 'twitch_custom'

@@ -1,5 +1,5 @@
 import { createRoot, type Root } from 'react-dom/client'
-import { UpdateNotice } from '../components/UpdateNotice'
+import { UpdateNotice } from '../components/updates/UpdateNotice'
 import { waitForElement } from './dom'
 
 interface MountedNotice {

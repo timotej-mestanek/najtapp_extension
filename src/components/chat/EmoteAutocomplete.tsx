@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { getTextBeforeCaret, replaceTextBeforeCaret } from '../lib/dom'
-import { getCurrentLoginFromCookie } from '../lib/twitch/currentUser'
-import type { ParsedUser } from '../types'
+import { getTextBeforeCaret, replaceTextBeforeCaret } from '../../lib/dom'
+import { getCurrentLoginFromCookie } from '../../lib/twitch/currentUser'
+import type { ParsedUser } from '../../types'
 import styles from './EmoteAutocomplete.module.css'
-import { getTwitchEmotes } from '../lib/twitch/emotes'
-import { setKeyHandler } from '../lib/keyboard'
-import { activateNativeHiding } from '../lib/twitch/nativeAutocomplete'
-import { GamesMenu } from './GamesMenu'
-import { ShopMenu } from './ShopMenu'
+import { getTwitchEmotes } from '../../lib/twitch/emotes'
+import { setKeyHandler } from '../../lib/keyboard'
+import { activateNativeHiding } from '../../lib/twitch/nativeAutocomplete'
+import { GamesMenu } from '../games/GamesMenu'
+import { ShopMenu } from '../shop/ShopMenu'
 
 
 interface ActiveQuery {

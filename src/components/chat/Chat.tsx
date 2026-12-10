@@ -1,13 +1,13 @@
 import { memo, useEffect } from 'react'
 import { createPortal } from 'react-dom'
-import { useOverlaysData } from '../hooks/useOverlaysData'
-import type { OverlayConfig } from '../overlay'
+import { useOverlaysData } from '../../hooks/useOverlaysData'
+import type { OverlayConfig } from '../../overlay'
 import {
   getCompetitionMessageEvent,
   type MessageData,
-} from '../lib/twitch/parseMessage'
+} from '../../lib/twitch/parseMessage'
 import ChatMessage from './ChatMessage'
-import { MessageOverlay } from './ChatOverlay'
+import { MessageOverlay } from '../overlays/ChatOverlay'
 
 export interface ChatEntry {
   id: string

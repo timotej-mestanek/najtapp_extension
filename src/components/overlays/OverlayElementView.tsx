@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import type { OverlayElement } from '../overlay';
-import { checkConditions } from '../utils/conditions';
+import type { OverlayElement } from '../../overlay';
+import { checkConditions } from '../../utils/conditions';
 
 const ASSETS_BASE = 'https://assets.najtik.stream/black-market/overlays';
 const HOVER_CURSOR_DEBOUNCE_MS = 50;

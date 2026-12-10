@@ -1,6 +1,6 @@
 import { Fragment, memo, type ReactNode } from 'react'
-import type { MessageData, TextFragment } from '../lib/twitch/parseMessage'
-import { useEmoteResolver } from '../lib/emotes/EmoteContext'
+import type { MessageData, TextFragment } from '../../lib/twitch/parseMessage'
+import { useEmoteResolver } from '../../lib/emotes/EmoteContext'
 import styles from './ChatMessage.module.css'
 
 export interface ChatMessageProps {

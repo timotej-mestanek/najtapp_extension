@@ -1,7 +1,7 @@
 import { createRoot, type Root } from 'react-dom/client'
 import { flushSync } from 'react-dom'
-import { Chat } from '../../components/Chat'
-import ChatRoot from '../../components/ChatRoot'
+import { Chat } from '../../components/chat/Chat'
+import ChatRoot from '../../components/chat/ChatRoot'
 import {
   getCompetitionMessageEvent,
   type CompetitionPopup,

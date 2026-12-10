@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import type { ReactNode } from 'react';
-import type { OverlayConfig, OverlayElement } from '../overlay';
+import type { OverlayConfig, OverlayElement } from '../../overlay';
 import { OverlayElementView } from './OverlayElementView';
 import styles from './ChatOverlay.module.css';
 
