@@ -9,48 +9,57 @@
   align-self: flex-end;
   max-width: 100%;
   overflow: hidden;
-  padding: 4px 8px;
-  border: 1px solid rgb(196 181 253 / 35%);
+  padding: 4px 9px;
+  border: 1px solid rgb(196 181 253 / 25%);
   border-radius: 999px;
+  background: rgb(124 58 237 / 10%);
   color: #c4b5fd;
-  font-size: 9px;
+  font-size: 8px;
   font-weight: 800;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.12em;
   text-overflow: ellipsis;
   text-transform: uppercase;
   white-space: nowrap;
 }
 
 .fallback {
-  display: grid;
-  min-height: 120px;
-  align-content: center;
-  justify-items: center;
-  padding: 12px 4px;
-  text-align: center;
+  display: flex;
+  min-height: 76px;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid rgb(255 255 255 / 6%);
+  border-radius: 9px;
+  background: rgb(255 255 255 / 2.5%);
 }
 
 .fallbackIcon {
-  margin-bottom: 8px;
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid rgb(167 139 250 / 24%);
+  border-radius: 11px;
+  background: rgb(124 58 237 / 12%);
   color: #c4b5fd;
-  font-size: 40px;
+  font-size: 20px;
   line-height: 1;
 }
 
 .fallback h4 {
-  margin: 0 0 6px;
-  color: #f4f4f5;
-  font-size: 15px;
+  margin: 0 0 4px;
+  color: #e4e4e7;
+  font-size: 12px;
   font-weight: 800;
   overflow-wrap: anywhere;
 }
 
 .fallback p {
-  max-width: 32rem;
   margin: 0;
   color: #a1a1aa;
-  font-size: 11px;
-  line-height: 1.5;
+  font-size: 10px;
+  line-height: 1.45;
 }
 
 .playerView {
@@ -63,16 +72,18 @@
 .playerHeading {
   display: flex;
   min-width: 0;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgb(255 255 255 / 7%);
 }
 
 .playerName {
   min-width: 0;
   margin: 0;
-  color: #f4f4f5;
-  font-size: 20px;
+  color: #fafafa;
+  font-size: 17px;
   font-weight: 850;
   line-height: 1.05;
   overflow-wrap: anywhere;
@@ -80,14 +91,19 @@
 
 .kdBlock {
   flex: 0 0 auto;
+  min-width: 62px;
+  padding: 7px 9px;
+  border: 1px solid rgb(196 181 253 / 18%);
+  border-radius: 8px;
+  background: rgb(124 58 237 / 9%);
   text-align: right;
 }
 
 .kdBlock strong {
   display: block;
-  margin-top: 3px;
+  margin-top: 2px;
   color: #c4b5fd;
-  font-size: 28px;
+  font-size: 20px;
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
@@ -95,11 +111,15 @@
 .statsGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px 6px;
+  gap: 7px;
 }
 
 .stat {
   min-width: 0;
+  padding: 9px 5px;
+  border: 1px solid rgb(255 255 255 / 6%);
+  border-radius: 8px;
+  background: rgb(255 255 255 / 2.5%);
   text-align: center;
 }
 
@@ -107,7 +127,7 @@
   display: block;
   overflow-wrap: anywhere;
   color: #f4f4f5;
-  font-size: 16px;
+  font-size: 15px;
   font-variant-numeric: tabular-nums;
   font-weight: 800;
 }
@@ -134,32 +154,41 @@
 
 .navButton {
   display: grid;
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   place-items: center;
-  border: 0;
-  background: transparent;
-  color: #c4b5fd;
+  border: 1px solid rgb(196 181 253 / 20%);
+  border-radius: 50%;
+  background: rgb(124 58 237 / 9%);
+  color: #ddd6fe;
   cursor: pointer;
   font: inherit;
-  font-size: 32px;
+  font-size: 22px;
   line-height: 1;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
 }
 
 .navButton:hover,
 .navButton:focus-visible {
+  border-color: rgb(196 181 253 / 48%);
+  background: rgb(124 58 237 / 22%);
   color: #fff;
-}
-
-.navButton:disabled,
-.navButton:disabled:hover {
-  color: #52525b;
-  cursor: default;
 }
 
 .navButton:focus-visible {
   outline: 2px solid #c4b5fd;
   outline-offset: 2px;
+}
+
+.navButton:disabled,
+.navButton:disabled:hover {
+  border-color: rgb(255 255 255 / 6%);
+  background: rgb(255 255 255 / 2%);
+  color: #52525b;
+  cursor: default;
 }
 
 .playerCount {
@@ -168,4 +197,10 @@
   font-size: 10px;
   font-variant-numeric: tabular-nums;
   text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navButton {
+    transition: none;
+  }
 }

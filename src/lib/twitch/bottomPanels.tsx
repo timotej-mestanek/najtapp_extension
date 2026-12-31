@@ -19,6 +19,7 @@ interface MountedPanels {
   observer: MutationObserver
   containerObserver: MutationObserver
   hiddenElements: Map<HTMLElement, HiddenElement>
+  previousHostMarker: string | null
 }
 
 function isTargetChannel(): boolean {
@@ -42,6 +43,14 @@ export function startBottomPanels(): () => void {
     current.containerObserver.disconnect()
     current.root.unmount()
     current.mount.remove()
+    if (current.previousHostMarker === null) {
+      current.container.removeAttribute('data-mr-bottom-panels-host')
+    } else {
+      current.container.setAttribute(
+        'data-mr-bottom-panels-host',
+        current.previousHostMarker,
+      )
+    }
 
     for (const { element, display, priority } of current.hiddenElements.values()) {
       if (display) {
@@ -75,6 +84,9 @@ export function startBottomPanels(): () => void {
       return
     }
 
+    const previousHostMarker = container.getAttribute(
+      'data-mr-bottom-panels-host',
+    )
     const mount = document.createElement('div')
     mount.className = 'mr-bottom-panels-mount'
     const state: MountedPanels = {
@@ -93,11 +105,13 @@ export function startBottomPanels(): () => void {
         }
       }),
       hiddenElements: new Map(),
+      previousHostMarker,
     }
 
     Array.from(container.children).forEach((child) =>
       hideElement(state, child),
     )
+    container.setAttribute('data-mr-bottom-panels-host', '')
     container.append(mount)
     state.observer.observe(container, { childList: true })
     if (container.parentElement) {

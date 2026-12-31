@@ -1,0 +1,244 @@
+.overlay {
+  position: relative;
+  box-sizing: border-box;
+  overflow: hidden;
+  min-width: 0;
+  padding: 16px;
+  isolation: isolate;
+  border: 1px solid rgb(74 222 128 / 22%);
+  border-radius: 14px;
+  background:
+    linear-gradient(110deg, rgb(20 30 25 / 96%), rgb(9 9 11 / 96%) 70%),
+    #09090b;
+  animation: overlay-enter 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.glow {
+  position: absolute;
+  z-index: -1;
+  top: -5rem;
+  right: -3rem;
+  width: 12rem;
+  height: 12rem;
+  border-radius: 9999px;
+  background: rgb(30 215 96 / 16%);
+  filter: blur(50px);
+  animation: glow 5s ease-in-out infinite alternate;
+}
+
+.trackRow {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 16px;
+}
+
+.artwork {
+  position: relative;
+  z-index: 0;
+  display: grid;
+  width: 88px;
+  height: 88px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 12px;
+  box-shadow: 0 8px 26px rgb(0 0 0 / 45%);
+}
+
+.albumArt {
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.spotifyMark {
+  width: 56px;
+  height: 56px;
+}
+
+.artworkRing {
+  position: absolute;
+  z-index: -1;
+  inset: -5px;
+  border: 1px solid rgb(74 222 128 / 55%);
+  border-radius: 0.95rem;
+  animation: artwork-ring 2.4s ease-out infinite;
+}
+
+.trackDetails {
+  min-width: 0;
+  flex: 1;
+}
+
+.statusLine {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.liveDot {
+  width: 0.4rem;
+  height: 0.4rem;
+  flex: 0 0 auto;
+  border-radius: 9999px;
+  background: #1ed760;
+  box-shadow: 0 0 12px rgb(30 215 96 / 85%);
+}
+
+.statusText {
+  margin: 0;
+  color: #6ee7b7;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.trackName,
+.trackLink {
+  display: block;
+  margin: 8px 0 0;
+  overflow: hidden;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trackLink {
+  text-decoration: none;
+  transition: color 140ms ease;
+}
+
+.trackLink:hover,
+.trackLink:focus-visible {
+  color: #a7f3d0;
+}
+
+.trackLink:focus-visible {
+  outline: 2px solid #6ee7b7;
+  outline-offset: 3px;
+}
+
+.artists {
+  margin: 2px 0 0;
+  overflow: hidden;
+  color: #d4d4d8;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.message {
+  margin: 8px 0 0;
+  color: #d4d4d8;
+  font-size: 14px;
+}
+
+.connectionLost {
+  margin: 4px 0 0;
+  color: #fde68a;
+  font-size: 12px;
+}
+
+.equalizer {
+  display: flex;
+  height: 2rem;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 3px;
+  padding: 0 0.25rem;
+}
+
+.equalizer span {
+  width: 3px;
+  height: 5px;
+  border-radius: 9999px;
+  background: #1ed760;
+  opacity: 0.48;
+}
+
+.equalizer.isPlaying span {
+  opacity: 1;
+  animation: equalizer 700ms ease-in-out infinite alternate;
+}
+
+.equalizer.isPlaying span:nth-child(2) {
+  animation-duration: 520ms;
+}
+
+.equalizer.isPlaying span:nth-child(3) {
+  animation-duration: 880ms;
+}
+
+.equalizer.isPlaying span:nth-child(4) {
+  animation-duration: 610ms;
+}
+
+.bottomLine {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  transform-origin: left;
+  background: linear-gradient(90deg, #1ed760, rgb(74 222 128 / 8%) 75%, transparent);
+  opacity: 0.75;
+}
+
+@keyframes overlay-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(-18px, 16px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes glow {
+  from {
+    transform: translate3d(10px, -4px, 0) scale(0.85);
+    opacity: 0.65;
+  }
+  to {
+    transform: translate3d(-10px, 10px, 0) scale(1.15);
+    opacity: 1;
+  }
+}
+
+@keyframes artwork-ring {
+  0% {
+    transform: scale(0.96);
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(1.16);
+    opacity: 0;
+  }
+}
+
+@keyframes equalizer {
+  from {
+    transform: scaleY(0.35);
+  }
+  to {
+    transform: scaleY(2.2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay,
+  .glow,
+  .artworkRing,
+  .equalizer.isPlaying span,
+  .trackLink {
+    animation: none;
+    transition: none;
+  }
+}
