@@ -8,7 +8,6 @@
   width: 100%;
   min-height: 64px;
   padding: 3px 2px;
-
   border-radius: 4px;
   color: inherit;
   font: inherit;
@@ -19,49 +18,6 @@
 .message:hover {
   background-color: rgb(255 255 255 / 4%);
 }
-
-.defaultMessage {
-  display: block;
-  flex: 0 0 100%;
-  min-height: 0;
-  width: 100%;
-  padding: 0;
-  text-align: left;
-}
-
-.defaultMessage .header {
-  display: inline;
-  gap: 0;
-  white-space: normal;
-}
-
-.defaultMessage .timestamp {
-  margin-right: 0.3em;
-}
-
-.defaultMessage .username::after {
-  content: ':';
-}
-
-.defaultMessage .separator {
-  display: none;
-}
-
-.defaultMessage .badges {
-  margin-right: 0.3em;
-}
-
-.defaultMessage .body {
-  display: inline;
-  width: auto;
-}
-
-.defaultMessage .body::before {
-  content: ' ';
-  white-space: pre;
-}
-
-
 
 .badges {
   display: inline-flex;
@@ -97,7 +53,29 @@
 }
 
 .username {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
   font-weight: 600;
+}
+
+.replyButton {
+  margin-left: auto;
+  padding: 2px 6px;
+  border: 1px solid rgb(255 255 255 / 24%);
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.75em;
+}
+
+.replyButton:hover {
+  background: rgb(255 255 255 / 10%);
 }
 
 .body {

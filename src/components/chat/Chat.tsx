@@ -13,13 +13,14 @@ export interface ChatEntry {
   id: string
   host: HTMLElement
   data: MessageData
+  originalChildren: HTMLElement[]
   animateOnMount: boolean
-  activateMessageRender: (compact: boolean) => void
+  activateMessageRender: () => void
   deactivateMessageRender: () => void
 }
 
 interface ChatMessagePortalProps extends ChatEntry {
-  overlayConfig: OverlayConfig | null
+  overlayConfig: OverlayConfig
   level: number
 }
 
@@ -31,6 +32,7 @@ const ChatMessagePortal = memo(function ChatMessagePortal({
   id,
   host,
   data,
+  originalChildren,
   animateOnMount,
   overlayConfig,
   level,
@@ -38,22 +40,18 @@ const ChatMessagePortal = memo(function ChatMessagePortal({
   deactivateMessageRender,
 }: ChatMessagePortalProps) {
   useEffect(() => {
-    activateMessageRender(!overlayConfig)
+    activateMessageRender()
     return deactivateMessageRender
-  }, [activateMessageRender, deactivateMessageRender, overlayConfig])
+  }, [activateMessageRender, deactivateMessageRender])
 
   return createPortal(
-    overlayConfig ? (
-      <MessageOverlay
-        overlayConfig={overlayConfig}
-        level={level}
-        animateOnMount={animateOnMount}
-      >
-        <ChatMessage data={data} />
-      </MessageOverlay>
-    ) : (
-      <ChatMessage data={data} variant="default" />
-    ),
+    <MessageOverlay
+      overlayConfig={overlayConfig}
+      level={level}
+      animateOnMount={animateOnMount}
+    >
+      <ChatMessage data={data} originalChildren={originalChildren} />
+    </MessageOverlay>,
     host,
     id,
   )
@@ -64,36 +62,26 @@ export function Chat({ messages }: ChatProps) {
 
   const renderedMessages = messages
     .filter(({ data }) => getCompetitionMessageEvent(data) === null)
-    .map((entry) => {
-      const {
-        id,
-        host,
-        data,
-        animateOnMount,
-        activateMessageRender,
-        deactivateMessageRender,
-      } = entry
+    .flatMap((entry) => {
+      const { data } = entry
       const mappedOverlay = overlaysMapData?.[data.username.toLowerCase()] ?? null
       const overlayMatch = mappedOverlay?.match(/^(.*)_lvl(\d+)$/)
       const overlayKey = overlayMatch?.[1] ?? mappedOverlay
-      const overlayLevel = overlayMatch ? Number(overlayMatch[2]) : 1
       const overlayConfig: OverlayConfig | null = overlayKey
         ? overlaysMetaData?.[overlayKey] ?? null
         : null
+      if (!overlayConfig) {
+        return []
+      }
 
-      return (
+      return [
         <ChatMessagePortal
-          key={id}
-          id={id}
-          host={host}
-          data={data}
-          animateOnMount={animateOnMount}
+          key={entry.id}
+          {...entry}
           overlayConfig={overlayConfig}
-          level={overlayLevel}
-          activateMessageRender={activateMessageRender}
-          deactivateMessageRender={deactivateMessageRender}
-        />
-      )
+          level={overlayMatch ? Number(overlayMatch[2]) : 1}
+        />,
+      ]
     })
 
   return <>{renderedMessages}</>

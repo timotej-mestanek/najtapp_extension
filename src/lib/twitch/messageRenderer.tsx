@@ -11,8 +11,9 @@ import {
 interface MountedMessage {
   host: HTMLElement
   data: MessageData
+  originalChildren: HTMLElement[]
   animateOnMount: boolean
-  activateMessageRender: (compact: boolean) => void
+  activateMessageRender: () => void
   deactivateMessageRender: () => void
 }
 
@@ -24,7 +25,6 @@ const MESSAGE_LAYOUT_PROPERTIES = [
   'overflow-y',
   'width',
   'box-sizing',
-  'padding',
 ] as const
 
 const messages = new Map<string, MountedMessage>()
@@ -231,7 +231,7 @@ export function mountMessage(
   wrapperEl.append(host)
 
   let messageRenderActive = false
-  const activateMessageRender = (compact: boolean) => {
+  const activateMessageRender = () => {
     if (messageRenderActive) {
       return
     }
@@ -243,9 +243,6 @@ export function mountMessage(
     wrapperEl.style.setProperty('overflow-y', 'visible', 'important')
     wrapperEl.style.setProperty('width', '100%', 'important')
     wrapperEl.style.setProperty('box-sizing', 'border-box', 'important')
-    if (compact) {
-      wrapperEl.style.setProperty('padding', '0', 'important')
-    }
     originalChildren.forEach((child) => {
       child.style.display = 'none'
     })
@@ -334,6 +331,7 @@ export function mountMessage(
   messages.set(messageId, {
     host,
     data,
+    originalChildren,
     animateOnMount: claimEntryAnimation(messageId),
     activateMessageRender,
     deactivateMessageRender,

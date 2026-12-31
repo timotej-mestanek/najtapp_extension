@@ -6,6 +6,17 @@ export const SEL = {
   messageBody:
     '[data-a-target="chat-line-message-body"], .chat-line__message-body',
   username: '[data-a-target="chat-message-username"]',
+  replyButton: [
+    '[data-a-target*="reply" i]',
+    '[data-test-selector*="reply" i]',
+    '[data-testid*="reply" i]',
+    'button[aria-label*="reply" i]',
+    'button[title*="reply" i]',
+    'button[aria-label^="Kliknutím odpovedz používateľovi" i]',
+    'button[title^="Kliknutím odpovedz používateľovi" i]',
+    'button[aria-label^="Kliknutím odpověz uživateli" i]',
+    'button[title^="Kliknutím odpověz uživateli" i]',
+  ].join(', '),
   timestamp: '[data-a-target="chat-timestamp"]',
   badges:
     '[data-a-target="chat-badges"], [data-test-selector="chat-badges"], [data-a-target="chat-line-message-badges"], [data-test-selector="chat-line-message-badges"], .chat-line__message--badges',
