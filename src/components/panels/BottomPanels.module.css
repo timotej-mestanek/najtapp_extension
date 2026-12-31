@@ -3,18 +3,37 @@
   width: 100%;
   min-width: 0;
   padding: 8px;
+  container-name: panel-layout;
+  container-type: inline-size;
 }
 
-.grid {
+.rows {
   display: flex;
-  flex-wrap: wrap;
+  min-width: 0;
+  flex-direction: column;
   gap: 8px;
+}
+
+.topRow {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(320px, 3fr) minmax(0, 2fr);
+  gap: 8px;
+}
+
+.spotify,
+.socials,
+.gameStats {
   min-width: 0;
 }
 
-.grid > * {
-  flex: 1 1 240px;
-  min-width: min(100%, 180px);
+.spotify > *,
+.socials > * {
+  height: 100%;
+}
+
+.gameStats > * {
+  width: 100%;
 }
 
 :global([data-mr-bottom-panels-host]) {
@@ -24,4 +43,16 @@
 
 :global(.mr-bottom-panels-mount) {
   width: 100%;
+}
+
+@container panel-layout (max-width: 540px) {
+  .topRow {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+@container panel-layout (max-width: 340px) {
+  .topRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
