@@ -1,0 +1,115 @@
+.panel {
+  height: 500px;
+  max-height: 500px;
+  min-height: 0;
+}
+
+.panelContent {
+  min-height: 0;
+}
+
+.placeholder {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #a1a1aa;
+  text-align: center;
+}
+
+.placeholder p,
+.status {
+  margin: 0;
+  color: #a1a1aa;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.todoBadge {
+  padding: 5px 9px;
+  border: 1px solid rgb(250 204 21 / 30%);
+  border-radius: 999px;
+  background: rgb(250 204 21 / 8%);
+  color: #fde68a;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+
+.wheelHeader {
+  padding: 3px 0 12px;
+  border-bottom: 1px solid rgb(255 255 255 / 8%);
+}
+
+.wheelHeader p,
+.wheelHeader h4 {
+  margin: 0;
+}
+
+.wheelHeader h4 {
+  margin-top: 4px;
+  color: #fafafa;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.wheelHeader p:last-child {
+  margin-top: 5px;
+  color: #a1a1aa;
+  font-size: 10px;
+}
+
+.gameName {
+  color: #c4b5fd;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.dropList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: space-between;
+  gap: 5px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.drop {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  border: 1px solid rgb(255 255 255 / 6%);
+  border-radius: 7px;
+  background: rgb(255 255 255 / 3%);
+}
+
+.dropColor {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  box-shadow: 0 0 9px currentColor;
+}
+
+.dropLabel {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+  color: #e4e4e7;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.dropProbability {
+  flex: 0 0 auto;
+  color: #a1a1aa;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}

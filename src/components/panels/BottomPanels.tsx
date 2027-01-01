@@ -1,5 +1,7 @@
 import { GameStatsWidget } from './public/GameStatsWidget'
+import { GameWheelWidget } from './public/GameWheelWidget'
 import { NowPlayingWidget } from './public/NowPlayingWidget'
+import { ComingSoonPanel } from './public/ComingSoonPanel'
 import { SocialLinks } from './public/SocialLinks'
 import styles from './BottomPanels.module.css'
 
@@ -14,6 +16,11 @@ export function BottomPanels() {
           <div className={styles.socials}>
             <SocialLinks />
           </div>
+        </div>
+        <div className={styles.infoRow}>
+          <ComingSoonPanel title="Commands" />
+          <ComingSoonPanel title="Sound commands" />
+          <GameWheelWidget />
         </div>
         <div className={styles.gameStats}>
           <GameStatsWidget />

@@ -35,6 +35,90 @@ export function waitForElement(
     observer?.disconnect()
   }
 }
+
+export function observeStreamGame(
+  callback: (gameName: string | null) => void,
+): () => void {
+  const selector = '[data-a-target="stream-game-link"]'
+  let active = true
+  let cancelWait: (() => void) | null = null
+  let gameObserver: MutationObserver | null = null
+  let parentObserver: MutationObserver | null = null
+  let lastGameName: string | null = null
+  let hasInitialGame = false
+
+  const stopObserving = () => {
+    gameObserver?.disconnect()
+    parentObserver?.disconnect()
+    gameObserver = null
+    parentObserver = null
+  }
+
+  const watchForGame = () => {
+    if (!active) {
+      return
+    }
+
+    cancelWait = waitForElement(selector, (element) => {
+      cancelWait = null
+
+      const publishGameName = () => {
+        const gameName =
+          element.textContent?.replace(/\s+/g, ' ').trim() || null
+        if (!hasInitialGame) {
+          hasInitialGame = true
+          lastGameName = gameName
+          callback(gameName)
+          return
+        }
+        if (gameName !== lastGameName) {
+          lastGameName = gameName
+          callback(gameName)
+        }
+      }
+
+      publishGameName()
+      gameObserver = new MutationObserver(publishGameName)
+      gameObserver.observe(element, {
+        attributes: true,
+        attributeFilter: ['href'],
+        childList: true,
+        characterData: true,
+        subtree: true,
+      })
+
+      const parent = element.parentElement
+      if (parent) {
+        parentObserver = new MutationObserver(() => {
+          if (!element.isConnected && active) {
+            stopObserving()
+            if (lastGameName !== null) {
+              lastGameName = null
+              callback(null)
+            }
+            watchForGame()
+          }
+        })
+        parentObserver.observe(parent, { childList: true })
+      }
+    })
+
+    if (!hasInitialGame) {
+      hasInitialGame = true
+      lastGameName = null
+      callback(null)
+    }
+  }
+
+  watchForGame()
+
+  return () => {
+    active = false
+    cancelWait?.()
+    stopObserving()
+  }
+}
+
 const nextTick = () => new Promise<void>((r) => setTimeout(r, 0))
 
 export function getTextBeforeCaret(element: HTMLElement): string | null {

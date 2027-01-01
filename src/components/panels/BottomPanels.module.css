@@ -21,6 +21,13 @@
   gap: 8px;
 }
 
+.infoRow {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
 .spotify,
 .socials,
 .gameStats {
@@ -34,6 +41,12 @@
 
 .gameStats > * {
   width: 100%;
+}
+
+.infoRow > * {
+  height: 500px;
+  max-height: 500px;
+  min-height: 0;
 }
 
 :global([data-mr-bottom-panels-host]) {
